@@ -1,0 +1,20 @@
+class Solution {
+    private long best = Long.MAX_VALUE;
+
+    public int findSecondMinimumValue(TreeNode root) {
+        dfs(root, root.val);
+        return best == Long.MAX_VALUE ? -1 : (int) best;
+    }
+
+    private void dfs(TreeNode node, int min) {
+        if (node == null) return;
+
+        if (node.val > min) {
+            best = Math.min(best, node.val);
+            return; // descendants are >= node.val, so no better candidate below
+        }
+
+        dfs(node.left, min);
+        dfs(node.right, min);
+    }
+}
