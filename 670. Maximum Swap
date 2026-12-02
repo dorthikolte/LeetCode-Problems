@@ -1,0 +1,23 @@
+class Solution {
+    public int maximumSwap(int num) {
+        char[] d = Integer.toString(num).toCharArray();
+        int[] last = new int[10];
+
+        for (int i = 0; i < d.length; i++) {
+            last[d[i] - '0'] = i;
+        }
+
+        for (int i = 0; i < d.length; i++) {
+            for (int k = 9; k > d[i] - '0'; k--) {
+                if (last[k] > i) {
+                    char tmp = d[i];
+                    d[i] = d[last[k]];
+                    d[last[k]] = tmp;
+                    return Integer.parseInt(new String(d));
+                }
+            }
+        }
+
+        return num;
+    }
+}
