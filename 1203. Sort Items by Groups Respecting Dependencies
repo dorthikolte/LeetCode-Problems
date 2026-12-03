@@ -1,0 +1,59 @@
+import java.util.*;
+
+class Solution {
+    public int[] sortItems(int n, int m, int[] group, List<List<Integer>> beforeItems) {
+        int groupCount = m;
+        int[] g = new int[n];
+        for (int i = 0; i < n; i++) {
+            g[i] = group[i] == -1 ? groupCount++ : group[i];
+        }
+
+        List<List<Integer>> itemGraph = new ArrayList<>();
+        for (int i = 0; i < n; i++) itemGraph.add(new ArrayList<>());
+        List<List<Integer>> groupGraph = new ArrayList<>();
+        for (int i = 0; i < groupCount; i++) groupGraph.add(new ArrayList<>());
+
+        int[] itemIndeg = new int[n];
+        int[] groupIndeg = new int[groupCount];
+
+        for (int i = 0; i < n; i++) {
+            for (int b : beforeItems.get(i)) {
+                itemGraph.get(b).add(i);
+                itemIndeg[i]++;
+                if (g[b] != g[i]) {
+                    groupGraph.get(g[b]).add(g[i]);
+                    groupIndeg[g[i]]++;
+                }
+            }
+        }
+
+        List<Integer> itemOrder = topo(itemGraph, itemIndeg, n);
+        List<Integer> groupOrder = topo(groupGraph, groupIndeg, groupCount);
+        if (itemOrder.size() < n || groupOrder.size() < groupCount) return new int[0];
+
+        List<List<Integer>> itemsByGroup = new ArrayList<>();
+        for (int i = 0; i < groupCount; i++) itemsByGroup.add(new ArrayList<>());
+        for (int item : itemOrder) itemsByGroup.get(g[item]).add(item);
+
+        int[] res = new int[n];
+        int idx = 0;
+        for (int grp : groupOrder) {
+            for (int item : itemsByGroup.get(grp)) res[idx++] = item;
+        }
+        return res;
+    }
+
+    private List<Integer> topo(List<List<Integer>> graph, int[] indeg, int size) {
+        List<Integer> order = new ArrayList<>();
+        Deque<Integer> queue = new ArrayDeque<>();
+        for (int i = 0; i < size; i++) if (indeg[i] == 0) queue.add(i);
+        while (!queue.isEmpty()) {
+            int u = queue.poll();
+            order.add(u);
+            for (int v : graph.get(u)) {
+                if (--indeg[v] == 0) queue.add(v);
+            }
+        }
+        return order;
+    }
+}
