@@ -1,0 +1,42 @@
+class Solution {
+    public boolean canMakeSubsequence(String s, String t) {
+        int n = s.length(), m = t.length();
+        int[] pre = new int[n + 1];   // pre[i]: index in t just after greedily matching s[0..i-1]; m+1 if impossible
+        int[] suf = new int[n + 1];   // suf[i]: latest start index in t for matching s[i..]; -1 if impossible
+
+        // Prefix greedy from the left
+        int j = 0;
+        pre[0] = 0;
+        for (int i = 0; i < n; i++) {
+            while (j < m && t.charAt(j) != s.charAt(i)) j++;
+            if (j == m) {
+                for (int k = i + 1; k <= n; k++) pre[k] = m + 1;
+                break;
+            }
+            j++;
+            pre[i + 1] = j;
+        }
+
+        // Suffix greedy from the right
+        j = m - 1;
+        suf[n] = m;
+        for (int i = n - 1; i >= 0; i--) {
+            while (j >= 0 && t.charAt(j) != s.charAt(i)) j--;
+            if (j < 0) {
+                for (int k = i; k >= 0; k--) suf[k] = -1;
+                break;
+            }
+            suf[i] = j;
+            j--;
+        }
+
+        // Already a subsequence without any change
+        if (pre[n] <= m) return true;
+
+        // Replace s[i]: needs a free character of t strictly between prefix and suffix matches
+        for (int i = 0; i < n; i++) {
+            if (pre[i] < suf[i + 1]) return true;
+        }
+        return false;
+    }
+}
