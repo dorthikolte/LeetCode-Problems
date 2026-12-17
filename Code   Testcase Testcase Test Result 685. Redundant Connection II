@@ -1,0 +1,42 @@
+class Solution {
+    public int[] findRedundantDirectedConnection(int[][] edges) {
+        int n = edges.length;
+        int[] parent = new int[n + 1];
+        int[] cand1 = null, cand2 = null;
+
+        // Detect a node with two parents
+        for (int[] e : edges) {
+            if (parent[e[1]] != 0) {
+                cand1 = new int[]{parent[e[1]], e[1]};
+                cand2 = e;
+                break;
+            }
+            parent[e[1]] = e[0];
+        }
+
+        // Union-find, skipping cand2
+        int[] uf = new int[n + 1];
+        for (int i = 0; i <= n; i++) uf[i] = i;
+
+        for (int[] e : edges) {
+            if (e == cand2) continue;
+            int a = find(uf, e[0]);
+            int b = find(uf, e[1]);
+            if (a == b) {
+                // Cycle found
+                return cand1 != null ? cand1 : e;
+            }
+            uf[b] = a;
+        }
+
+        return cand2;
+    }
+
+    private int find(int[] uf, int x) {
+        while (uf[x] != x) {
+            uf[x] = uf[uf[x]];
+            x = uf[x];
+        }
+        return x;
+    }
+}
