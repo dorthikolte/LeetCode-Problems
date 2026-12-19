@@ -1,0 +1,18 @@
+class Solution {
+    public boolean isPrefixString(String s, String[] words) {
+        int pos = 0;
+        for (String w : words) {
+            // Word would overshoot s, or doesn't match the next segment of s
+            if (pos + w.length() > s.length() || !s.startsWith(w, pos)) {
+                return false;
+            }
+            pos += w.length();
+            // s is fully built from the first k words
+            if (pos == s.length()) {
+                return true;
+            }
+        }
+        // Ran out of words before covering all of s
+        return false;
+    }
+}
