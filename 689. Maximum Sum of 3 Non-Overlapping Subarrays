@@ -1,0 +1,42 @@
+class Solution {
+    public int[] maxSumOfThreeSubarrays(int[] nums, int k) {
+        int m = nums.length - k + 1;   // number of windows
+        int[] sum = new int[m];
+
+        int window = 0;
+        for (int i = 0; i < nums.length; i++) {
+            window += nums[i];
+            if (i >= k) window -= nums[i - k];
+            if (i >= k - 1) sum[i - k + 1] = window;
+        }
+
+        int[] left = new int[m];
+        int best = 0;
+        for (int i = 0; i < m; i++) {
+            if (sum[i] > sum[best]) best = i;    // '>' keeps the earlier index
+            left[i] = best;
+        }
+
+        int[] right = new int[m];
+        best = m - 1;
+        for (int i = m - 1; i >= 0; i--) {
+            if (sum[i] >= sum[best]) best = i;   // '>=' moves to the earlier index
+            right[i] = best;
+        }
+
+        int[] result = new int[3];
+        int max = 0;
+        for (int j = k; j < m - k; j++) {
+            int l = left[j - k];
+            int r = right[j + k];
+            int total = sum[l] + sum[j] + sum[r];
+            if (total > max) {                   // '>' keeps the smallest middle
+                max = total;
+                result[0] = l;
+                result[1] = j;
+                result[2] = r;
+            }
+        }
+        return result;
+    }
+}
